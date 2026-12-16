@@ -1,11 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MGS Sim · Microgrid load flow &amp; short-circuit simulator</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#e8251a">
-<meta property="og:title" content="MGS Sim · Microgrid simulator">
-<meta property="og:description" content="Draw a single-line diagram and run Newton-Raphson load flow, IEC 60909-style short circuit and a 24-hour PV + BESS + diesel dispatch, free in the browser.">
-<meta name="description" content="MGS Sim is a free browser-based microgrid and power system analysis tool similar to ETAP or PowerWorld. Draw a single-line diagram with buses, lines, transformers, utility sources, diesel generators, solar PV, batteries, loads and capacitors, then run a Newton-Raphson load flow and an IEC 60909-style three-phase short-circuit study. Results show on the diagram with colour-coded voltages, loadings, alerts and tables.">
+<title>MGS Sim</title>
+<meta name="claude:search" content="MGS Sim is a free browser-based microgrid and power system analysis tool similar to ETAP or PowerWorld. Draw a single-line diagram with buses, lines, transformers, utility sources, diesel generators, solar PV, batteries, loads and capacitors, then run a Newton-Raphson load flow and an IEC 60909-style three-phase short-circuit study. Results show on the diagram with colour-coded voltages, loadings, alerts and tables.">
+<meta name="description" content="MGS Sim: free browser-based microgrid and power system simulator. Single-line diagram, Newton-Raphson load flow, IEC 60909-based short circuit, 24-hour solar–diesel–BESS dispatch, Excel import/export.">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta property="og:title" content="MGS Sim">
+<meta property="og:description" content="Free microgrid and power system simulator in the browser: load flow, short circuit, 24-hour hybrid dispatch, Excel templates.">
+<meta property="og:image" content="icons/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1f2327);--ink:light-dark(#111,#e9ecef);--mute:light-dark(#5b6670,#9aa4ad);--line:light-dark(#b9c2ca,#353b41);--red:#e8251a;--canvas:light-dark(#fbfcfd,#121518);--dot:light-dark(#d3d9df,#2a3036);--sym:light-dark(#1b232c,#dfe5ea);--hi:#e8251a}
@@ -126,9 +130,9 @@ body.tall{grid-template-rows:auto minmax(0,1fr) minmax(320px,64vh)}
 <div class="row"><button id="xTpl">⬇ Blank template (.xlsx)</button><button id="xExp">⬇ Export project + results (.xlsx)</button><label class="fbtn" tabindex="0">⬆ Import filled template<input type="file" id="xImp" accept=".xlsx,.xls,.xlsm"></label></div>
 <h4 class="dh">JSON and clipboard</h4><p class="dp">Copy the JSON to save your project, or paste one and press Load. You can also open a saved .json file.</p>
 <textarea id="io" spellcheck="false"></textarea>
-<div class="row"><button id="ioCopy">Copy JSON</button><button id="ioLoad">Load pasted JSON</button><input type="file" id="ioFile" accept=".json,application/json"><button id="ioSvg">Copy diagram SVG</button><button id="ioCsv">Copy results CSV</button><span class="sp" style="flex:1"></span><button id="ioClose">Close</button></div><div id="ioMsg" style="font-size:12px;color:var(--mute);margin-top:6px"></div></div></div>
+<div class="row"><button id="ioCopy">Copy JSON</button><button id="ioLoad">Load pasted JSON</button><input type="file" id="ioFile" accept=".json,application/json"><button id="ioSvg">Copy diagram SVG</button><button id="ioJsonDl">⬇ Project JSON</button><button id="ioSvgDl">⬇ Diagram SVG</button><button id="ioCsv">Copy results CSV</button><span class="sp" style="flex:1"></span><button id="ioClose">Close</button></div><div id="ioMsg" style="font-size:12px;color:var(--mute);margin-top:6px"></div></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="vendor/xlsx.full.min.js" defer></script>
 <script>
 {
 const $=s=>document.querySelector(s), svg=$('#svg');
@@ -741,7 +745,9 @@ $('#btnIO').onclick=()=>{$('#io').value=JSON.stringify(S,null,1);msg('');dlg.cla
 $('#ioClose').onclick=()=>dlg.classList.remove('show');
 async function copy(t){try{await navigator.clipboard.writeText(t);msg('Copied to clipboard.')}catch(e){$('#io').value=t;$('#io').select();msg('Clipboard blocked. The text is selected in the box: press Ctrl/Cmd+C.')}}
 $('#ioCopy').onclick=()=>copy(JSON.stringify(S,null,1));
-$('#ioSvg').onclick=()=>copy(svg.outerHTML);
+$('#ioSvg').onclick=()=>copy(svgExport());
+$('#ioJsonDl').onclick=()=>saveFile(`MGS Sim project ${today()}.json`,JSON.stringify(S,null,1),'application/json',msg);
+$('#ioSvgDl').onclick=()=>saveFile(`MGS Sim diagram ${today()}.svg`,svgExport(),'image/svg+xml',msg);
 $('#ioCsv').onclick=()=>{if(!LF||LF.fail){msg('Run a load flow first.');return}let c='Bus,kV,V_pu,V_kV,Angle_deg\n'+S.buses.map(b=>{const r=LF.bus[b.id];return[`"${b.name}"`,b.kV,r.dead?'':r.V.toFixed(5),r.dead?'':(r.V*b.kV).toFixed(4),r.dead?'':r.ang.toFixed(3)].join(',')}).join('\n');c+='\n\nBranch,P_from_MW,Q_from_Mvar,I_from_A,Loading_pct,Loss_MW\n'+S.branches.map(b=>{const r=LF.br[b.id];return r?[`"${b.name}"`,r.P1.toFixed(5),r.Q1.toFixed(5),(r.I1*1000).toFixed(2),r.load.toFixed(2),r.loss.toFixed(6)].join(','):`"${b.name}",open`}).join('\n');if(SC)c+='\n\nShort circuit bus,kV,Ik_kA,ip_kA,Sk_MVA,X/R\n'+S.buses.map(b=>{const r=SC.bus[b.id];return r?[`"${b.name}"`,b.kV,r.kA.toFixed(4),r.ip.toFixed(4),r.MVA.toFixed(3),r.xr.toFixed(3)].join(','):''}).join('\n');copy(c)};
 $('#ioLoad').onclick=()=>{try{load(JSON.parse($('#io').value));msg('Project loaded.');dlg.classList.remove('show')}catch(e){msg('Could not load: '+e.message)}};
 $('#ioFile').onchange=e=>{const fl=e.target.files[0];if(!fl)return;fl.text().then(t=>{try{load(JSON.parse(t));dlg.classList.remove('show')}catch(er){msg('Could not load: '+er.message)}})};
@@ -790,12 +796,21 @@ function buildBook(mode){
  return wb;
 }
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+async function saveFile(filename,data,mime,msg){
+ if(DL){try{await DL.save({filename,data});msg(`Saved ${filename}.`)}catch(e){msg(e&&e.code==='declined'?'Download cancelled.':e&&e.code==='rate_limited'?'A save prompt is already open.':'Could not save the file'+(e&&e.message?': '+e.message:'.'))}return}
+ if(IN_CLAUDE){msg('Downloading isn’t available in this view. Open the simulator in claude.ai while signed in, or use the GitHub version, to save files.');return}
+ try{const url=URL.createObjectURL(new Blob([data],{type:mime}));const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);msg(`Downloaded ${filename}.`)}catch(e){msg('Could not download the file: '+e.message)}
+}
+function svgExport(){const cs=getComputedStyle(document.documentElement),th=document.documentElement.dataset.theme,dark=th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+ const cv=v=>{let x=cs.getPropertyValue('--'+v).trim();const m=x.match(/^light-dark\(\s*([^,]+),\s*([^)]+)\)$/);return m?(dark?m[2]:m[1]).trim():(x||'#000')};
+ let t=svg.outerHTML.replace(/var\(--([a-z]+)\)/g,(m,v)=>cv(v));
+ return t.replace('<svg ','<svg font-family="Inter, Arial, sans-serif" font-size="11" ').replace(/(<svg[^>]*>)/,`$1<rect width="100%" height="100%" fill="${cv('canvas')}"/>`)}
 async function saveBook(mode,out){const msg=out||window.__msg;
  if(!window.XLSX){msg('The Excel library is still loading. Try again in a moment.');return}
  let buf;try{buf=XLSX.write(buildBook(mode),{type:'array',bookType:'xlsx'})}catch(e){msg('Could not build the workbook: '+e.message);return}
  const filename=mode==='template'?'MGS Sim template.xlsx':`MGS Sim project ${today()}.xlsx`;
- if(!DL){try{const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);msg(`Saved ${filename}.`)}catch(e){msg('Could not save the file'+(e&&e.message?': '+e.message:'.'))}return}
- try{await DL.save({filename,data:buf});msg(`Saved ${filename}.`)}catch(e){msg(e&&e.code==='declined'?'Download cancelled.':e&&e.code==='rate_limited'?'A save prompt is already open.':'Could not save the file'+(e&&e.message?': '+e.message:'.'))}
+ await saveFile(filename,buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',msg);
 }
 const norm=t=>String(t??'').toLowerCase().replace(/[^a-z0-9%]/g,'');
 function readSheet(wb,name){const key=Object.keys(wb.Sheets).find(n=>norm(n)===norm(name));if(!key)return null;return XLSX.utils.sheet_to_json(wb.Sheets[key],{header:1,defval:'',raw:true})}
@@ -849,4 +864,5 @@ $('#xImp').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(!fl)retu
 window.__gs={exIslaVerde,runAll,buildBook,importBook,runLF,runSC,get LF(){return LF},get SC(){return SC},exFeeder,exIsland};
 }
 </script>
+<script>if('serviceWorker' in navigator&&!(window.claude&&window.claude.use)&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body></html>
