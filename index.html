@@ -36,7 +36,7 @@ header select{padding:7px;border:1px solid var(--line);border-radius:6px;backgro
 <header>
  <h1>MGS <span>Sim</span></h1>
  <div class="grp">
-  <select id="example" aria-label="Load example"><option value="">Open example…</option><option value="islaverde">Isla Verde microgrid, Phase 1 (proposed)</option><option value="island">Off-grid hybrid microgrid (13.8 kV)</option><option value="feeder">Grid-connected 13.8 kV feeder</option><option value="new">Blank project</option></select>
+  <select id="example" aria-label="Load example"><option value="">Open example…</option><option value="phased">Phased hybrid microgrid, Phase 1 (DG + PV + BESS)</option><option value="island">Off-grid hybrid microgrid (13.8 kV)</option><option value="feeder">Grid-connected 13.8 kV feeder</option><option value="new">Blank project</option></select>
   <button id="btnIO">Excel · Import / Export</button>
  </div>
  <div class="sp"></div>
@@ -197,7 +197,7 @@ function exIsland(){
  mkBr('line',b3,b5,{name:'L2 6 km #2',len:6,R:0.96,X:0.45,B:2.7,amp:180,ins:'Bare ACSR'});
  mkBr('xfmr',b5,b6,{name:'T3 750 kVA',MVA:0.75,Z:4.5,xr:4});
 }
-function exIslaVerde(){
+function exPhased(){
  S={...DEF,buses:[],branches:[],elems:[]};
  const A=mkBus('LV-A 0.4 kV (DG + plant load)',0.4,640,300),B=mkBus('LV-B 0.4 kV (PV + BESS)',0.4,1850,300),R1=mkBus('RMU-1 13.8 kV',13.8,820,720),R2=mkBus('RMU-2 13.8 kV',13.8,1500,880);
  for(let i=1;i<=4;i++)mkEl('gen',A,{name:`DG ${i} 250 kW${i===4?' (Phase 2)':''}`,mode:'swing',P:0.25,V:1.0,Qmin:-0.1,Qmax:0.1875,MVA:0.3125,xd:0.15,xr:15,on:i<4});
@@ -739,7 +739,7 @@ $('#btnLF').onclick=runLF;$('#btnSC').onclick=runSC;
 /* ---------- io ---------- */
 function save(){try{localStorage.setItem('gridsim.v1',JSON.stringify(S))}catch(e){}}
 function load(obj){if(!obj||!Array.isArray(obj.buses))throw Error('Not a MGS Sim project');S={...DEF,branches:[],elems:[],...obj};S.nid=Math.max(S.nid,1+Math.max(0,...[...S.buses,...S.branches,...S.elems].map(o=>parseInt(String(o.id).slice(1))||0)));sel=null;pending=null;invalidate();renderProps();render();renderOut()}
-$('#example').onchange=e=>{const v=e.target.value;if(!v)return;if(v==='islaverde')exIslaVerde();else if(v==='island')exIsland();else if(v==='feeder')exFeeder();else S={...DEF,buses:[],branches:[],elems:[]};e.target.value='';sel=null;invalidate();renderProps();render();if(v==='islaverde')runAll();else if(v!=='new')runLF();else renderOut()};
+$('#example').onchange=e=>{const v=e.target.value;if(!v)return;if(v==='phased')exPhased();else if(v==='island')exIsland();else if(v==='feeder')exFeeder();else S={...DEF,buses:[],branches:[],elems:[]};e.target.value='';sel=null;invalidate();renderProps();render();if(v==='phased')runAll();else if(v!=='new')runLF();else renderOut()};
 const dlg=$('#dlg'),msg=t=>$('#ioMsg').textContent=t;window.__msg=msg;
 $('#btnIO').onclick=()=>{$('#io').value=JSON.stringify(S,null,1);msg('');dlg.classList.add('show')};
 $('#ioClose').onclick=()=>dlg.classList.remove('show');
@@ -861,7 +861,7 @@ $('#xImp').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(!fl)retu
   tab='report';renderOut();
  }).catch(er=>msg('Could not read the file: '+er.message))};
 
-window.__gs={exIslaVerde,runAll,buildBook,importBook,runLF,runSC,get LF(){return LF},get SC(){return SC},exFeeder,exIsland};
+window.__gs={exPhased,runAll,buildBook,importBook,runLF,runSC,get LF(){return LF},get SC(){return SC},exFeeder,exIsland};
 }
 </script>
 <script>if('serviceWorker' in navigator&&!(window.claude&&window.claude.use)&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>

@@ -24,7 +24,7 @@ It is built for screening and teaching on off-grid and missionary electrificatio
 
 ## Quick start
 
-1. Open the app and choose **Open example → Isla Verde microgrid, Phase 1 (proposed)**, or the island hybrid microgrid.
+1. Open the app and choose **Open example → Phased hybrid microgrid, Phase 1 (DG + PV + BESS)**, or the island hybrid microgrid.
 2. Press **▶▶ Run all studies** and read the **Study report** tab.
 3. Click any bus, line or device to edit its data in the right panel. Press **Run all studies** again.
 4. Press **◷ Live 24 h** to watch the day play out hour by hour.
@@ -40,7 +40,7 @@ It is built for screening and teaching on off-grid and missionary electrificatio
 4. Use **⬇ Export project + results** to get an editable workbook with every result sheet. Sheets named `Results – …` are ignored when you import again.
 
 Examples in `templates/`:
-- `example-isla-verde-phase1.xlsx`: Isla Verde Phase 1 (3 × 250 kW DG, 1.25 MWp PV, 1.25 MW / 2.5 MWh BESS, 2 × 1 MVA transformers, RMUs). Phase 2 rows are included with *In service* = N. Assumed values are highlighted in yellow and listed on the *Assumptions* sheet.
+- `example-phased-hybrid-microgrid-phase1.xlsx`: phased hybrid microgrid, Phase 1 (3 × 250 kW DG, 1.25 MWp PV, 1.25 MW / 2.5 MWh BESS, 2 × 1 MVA transformers, RMUs). Phase 2 rows are included with *In service* = N. Assumed values are highlighted in yellow and listed on the *Assumptions* sheet.
 - `example-island-hybrid-microgrid.xlsx`: a 13.8 kV island microgrid with DG, BESS, PV and two load centres.
 
 ## Deploy on GitHub Pages
