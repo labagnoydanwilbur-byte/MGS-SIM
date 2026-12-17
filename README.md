@@ -59,7 +59,7 @@ You can also test it locally with any static server, for example `python3 -m htt
 index.html                 the whole app (HTML, CSS, JS in one file)
 sw.js                      service worker (offline support)
 manifest.webmanifest       install-as-app metadata
-icons/                     app icons
+icons/mgsp-*.png            MGSP (Microgrid System Provider, DOE-EPIMB) logo: header, tab and app icons
 vendor/xlsx.full.min.js    SheetJS Community Edition 0.18.5 (Excel read/write)
 vendor/LICENSE-SheetJS.txt SheetJS licence (Apache-2.0)
 templates/                 blank Excel template and examples

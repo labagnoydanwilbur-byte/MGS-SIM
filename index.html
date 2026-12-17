@@ -5,12 +5,12 @@
 <meta name="description" content="MGS Sim: free browser-based microgrid and power system simulator. Single-line diagram, Newton-Raphson load flow, IEC 60909-based short circuit, 24-hour solar–diesel–BESS dispatch, Excel import/export.">
 <meta name="theme-color" content="#111111">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/mgsp-64.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/mgsp-192.png">
 <meta property="og:title" content="MGS Sim">
 <meta property="og:description" content="Free microgrid and power system simulator in the browser: load flow, short circuit, 24-hour hybrid dispatch, Excel templates.">
-<meta property="og:image" content="icons/icon-512.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta property="og:image" content="icons/mgsp-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;600;700&family=Roboto:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1f2327);--ink:light-dark(#111,#e9ecef);--mute:light-dark(#5b6670,#9aa4ad);--line:light-dark(#b9c2ca,#353b41);--red:#e8251a;--canvas:light-dark(#fbfcfd,#121518);--dot:light-dark(#d3d9df,#2a3036);--sym:light-dark(#1b232c,#dfe5ea);--hi:#e8251a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -24,7 +24,8 @@ button.run{background:#111;color:#fff;border-color:#111;font-weight:600}:root[da
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) button.run{background:#e9ecef;color:#111}}
 .scroll{overflow:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><style>header .logo{flex:none;width:58px;height:58px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--gold);margin-right:2px}@media(max-width:600px){header .logo{width:44px;height:44px}}</style>
+</head><body>
 
 <style>
 header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
@@ -34,14 +35,14 @@ header .sp{flex:1}
 header select{padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--panel);min-height:36px}
 </style>
 <header>
- <h1>MGS <span>Sim</span></h1>
+ <img class="logo" src="icons/mgsp-192.png" width="58" height="58" alt="MGSP · Microgrid System Provider logo"><h1>MGS <span>Sim</span><small>Microgrid system simulator · load flow · short circuit · 24-hour dispatch</small></h1>
  <div class="grp">
   <select id="example" aria-label="Load example"><option value="">Open example…</option><option value="phased">Phased hybrid microgrid, Phase 1 (DG + PV + BESS)</option><option value="island">Off-grid hybrid microgrid (13.8 kV)</option><option value="feeder">Grid-connected 13.8 kV feeder</option><option value="new">Blank project</option></select>
   <button id="btnIO">Excel · Import / Export</button>
  </div>
  <div class="sp"></div>
  <div class="grp">
-  <button class="run" id="btnAll" style="background:var(--red);border-color:var(--red);color:#fff">▶▶ Run all studies</button>
+  <button class="run primary" id="btnAll">▶▶ Run all studies</button>
   <button class="run" id="btnLF">▶ Load flow</button>
   <button class="run" id="btnSC">⚡ Short circuit</button>
   <button id="btnLive">◷ Live 24 h</button>
@@ -53,11 +54,12 @@ header select{padding:7px;border:1px solid var(--line);border-radius:6px;backgro
 main{display:grid;grid-template-columns:76px minmax(0,1fr) 290px;min-height:0}
 #pal{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:6px;display:flex;flex-direction:column;gap:4px}
 #pal button{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;font-size:11px;border-color:transparent;background:none}
+#pal hr{width:100%;border:0;border-top:1px solid var(--line);margin:4px 0}#pal button:disabled{opacity:.35;cursor:default}#pal .clr{color:var(--red)}
 #pal button.on{border-color:var(--red);background:light-dark(#fdecea,#3a1d1b)}
 #pal svg{width:34px;height:30px}
 #wrap{position:relative;overflow:auto;background:var(--canvas)}
 #svg{display:block;touch-action:none;user-select:none}
-#svg text{font:11px Inter,sans-serif;fill:var(--ink)}#svg .nm{font-weight:600}
+#svg text{font:11px Roboto,Inter,sans-serif;fill:var(--ink)}#svg .nm{font-weight:600}
 #svg .flow{fill:none;stroke:#f2a900;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:3 13;animation:fl linear infinite;pointer-events:none}#svg .arw{fill:#f2a900;pointer-events:none}@keyframes fl{to{stroke-dashoffset:-16}}
 #svg .sel>.vis,#svg .sel rect.bar{stroke:var(--hi)!important;fill-opacity:1}
 #hint{position:sticky;left:8px;bottom:8px;display:inline-block;margin:8px;padding:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;font-size:12px;color:var(--mute)}
@@ -65,6 +67,7 @@ main{display:grid;grid-template-columns:76px minmax(0,1fr) 290px;min-height:0}
 #props h2{font-size:16px;margin-bottom:2px}#props .k{color:var(--mute);font-size:12px;margin-bottom:10px}
 #props label{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
 #props input,#props select{padding:6px;border:1px solid var(--line);border-radius:5px;background:var(--canvas);width:100%;font-size:14px}
+#props input.bad{border-color:var(--red);background:light-dark(#fdecea,#3a1d1b)}
 #props input[type=checkbox]{width:20px;height:20px;justify-self:end}
 #props p{font-size:13px;color:var(--mute)}
 #props .del{margin-top:10px;color:var(--red);width:100%}
@@ -117,6 +120,7 @@ body.tall{grid-template-rows:auto minmax(0,1fr) minmax(320px,64vh)}
 <section id="res"><div id="tabs" role="tablist"></div><div id="out"></div></section>
 
 <style>
+#cfm{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:10}#cfm.show{display:grid}#cfm>div{background:var(--panel);border-radius:10px;padding:18px;width:min(440px,92vw)}#cfm .row{display:flex;gap:8px;margin-top:12px}
 #dlg{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:9}
 #dlg.show{display:grid}#dlg>div{background:var(--panel);border-radius:10px;padding:16px;width:min(720px,94vw)}
 #dlg .dh{margin:14px 0 2px;font:700 14px "Inter Tight",sans-serif}#dlg .dp{font-size:13px;color:var(--mute);margin:0 0 4px}
@@ -125,6 +129,82 @@ body.tall{grid-template-rows:auto minmax(0,1fr) minmax(320px,64vh)}
 #dlg textarea{width:100%;height:24vh;font:12px ui-monospace,monospace;background:var(--canvas);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
 #dlg .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 </style>
+<style>
+/* ===== Dashboard theme: royal blue + gold stripe, condensed headings ===== */
+:root{--doe:#2c5fbe;--doe2:#1d4693;--doeL:#3b6dcf;--gold:#f6cd3c;--bg:light-dark(#e9edf4,#0e1520);--panel:light-dark(#fff,#162031);--line:light-dark(#c6d0df,#2b3a52);--ink:light-dark(#13203a,#e6ecf6);--mute:light-dark(#566782,#9eb0ca);--canvas:light-dark(#fbfcfe,#101927);--dot:light-dark(#d4dbe7,#253247);--sym:light-dark(#13203a,#dfe7f3);--cond:"Roboto Condensed","Arial Narrow",Roboto,sans-serif}
+:root[data-theme=dark]{--doe:#24509f;--doe2:#173a78;--doeL:#2f5fb5}
+body{font-family:Roboto,Inter,system-ui,sans-serif}
+h1,h2,h3,h4,.big,.kv,.pill,.kpis b,.lvbar .clk,.lvbar .ph{font-family:var(--cond)!important}
+header{background:var(--doe);border-bottom:6px solid var(--gold);padding:8px 14px;gap:8px}
+header h1{color:#fff;font:700 26px/1 var(--cond);letter-spacing:.5px;text-transform:uppercase;margin-right:10px}
+header h1 span{color:var(--gold)}
+header h1 small{display:block;font:400 11.5px/1.3 Roboto,sans-serif;color:#d6e2ff;text-transform:none;letter-spacing:0;margin-top:3px}
+header select,#btnIO,#btnLF,#btnSC,#btnLive,#zIn,#zOut,#btnAll{background:var(--doeL);border:1px solid #7b9be0;color:#fff;border-radius:2px;font:600 14px var(--cond);text-transform:uppercase;letter-spacing:.4px;min-height:38px}
+header select option{color:#13203a;background:#fff;text-transform:none}
+#btnIO:hover,#btnLF:hover,#btnSC:hover,#btnLive:hover,#zIn:hover,#zOut:hover,header select:hover{background:var(--doe2);border-color:#fff}
+#btnAll{background:var(--gold);border-color:var(--gold);color:#13203a;font-weight:700}
+#btnAll:hover{background:#ffd95a;border-color:#fff}
+header button:focus-visible,header select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* tool bar */
+#pal{background:var(--panel);border-right:1px solid var(--line)}
+#pal button{color:var(--doe2);font:600 11.5px var(--cond);letter-spacing:.1px;border-radius:3px}
+:root[data-theme=dark] #pal button{color:#cfe0ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #pal button{color:#cfe0ff}}
+#pal button.on{background:var(--doe);color:#fff;border-color:var(--doe)}
+#pal button:hover:not(.on):not(:disabled){background:light-dark(#e6edfa,#1f2c44)}
+#pal .clr{color:#d23b3b!important}
+/* canvas hint */
+#hint{background:var(--doe2);color:#fff;border-color:var(--doe2);border-left:4px solid var(--gold);border-radius:2px}
+/* properties panel */
+#props{border-left:1px solid var(--line)}
+#props h2{background:var(--doe);color:#fff;margin:-12px -12px 0;padding:11px 12px;font:700 17px var(--cond);text-transform:uppercase;letter-spacing:.3px}
+#props .k{background:var(--gold);color:#13203a;margin:0 -12px 12px;padding:4px 12px;font-weight:500;font-size:12px}
+#props input,#props select{border-radius:2px;border-color:var(--line)}
+#props input:focus,#props select:focus{border-color:var(--doe);outline:2px solid light-dark(#c9d8f6,#2f4d85)}
+#props .del{border-radius:2px}
+/* results */
+#res{border-top:6px solid var(--gold)}
+#tabs{background:var(--doe);padding:6px 8px 0;gap:4px;border-bottom:0}
+#tabs button{background:var(--doeL);color:#fff;border-radius:2px 2px 0 0;font:600 13.5px var(--cond);text-transform:uppercase;letter-spacing:.4px;min-height:36px}
+#tabs button:hover{background:var(--doe2)}
+#tabs button.on{background:var(--panel);color:var(--doe2)}
+:root[data-theme=dark] #tabs button.on{color:#fff}
+#out th{background:#383838;color:#fff;font:600 13.5px var(--cond);letter-spacing:.3px;text-transform:uppercase;border-bottom:0}
+#out tbody tr:nth-child(odd) td{background:light-dark(#e2e5e9,#1c2737)}
+#out td{border-bottom-color:transparent}
+#out .rh{font:700 16px var(--cond);text-transform:uppercase;color:var(--doe2);letter-spacing:.3px;border-bottom:2px solid var(--gold);padding-bottom:3px}
+:root[data-theme=dark] #out .rh{color:#cfe0ff}
+/* figure tiles */
+.kpis{gap:8px}
+.kpis div{display:flex;flex-direction:column-reverse;justify-content:flex-end;background:var(--doe);color:#d6e2ff;padding:8px 14px 10px;border-radius:2px;min-width:150px;text-align:center;font-size:12.5px}
+.kpis b{color:#fff!important;font:700 26px/1.15 var(--cond)}
+.al{border-radius:2px}
+.vbar .t{background:light-dark(#dfe4ec,#1c2737)}
+/* live dashboard */
+.lvbar .clk{background:var(--doe2);color:var(--gold);border-radius:3px}
+.lvbar .ph{background:var(--doe);border-radius:3px;text-transform:uppercase;letter-spacing:.3px}
+.lvbar .ph b{color:var(--gold)}
+.cd{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--doe);border-radius:2px}
+.cd h4{color:var(--doe2);text-transform:uppercase;letter-spacing:.3px}
+:root[data-theme=dark] .cd h4{color:#cfe0ff}
+.lvk>div{background:var(--doe);color:#fff;border-radius:2px}
+.lvk .kt,.lvk .sub{color:#d6e2ff}.lvk .kv{color:#fff}
+.lvk .bar{background:rgba(255,255,255,.25)}.lvk .bar i{background:var(--gold)}
+.lvch{background:var(--panel);border:1px solid var(--line);border-radius:2px}
+.cap{border-left-color:var(--gold);border-radius:2px}
+.ctl select{border-radius:2px}
+/* dialogs */
+#dlg>div,#cfm>div{border-top:6px solid var(--doe);border-radius:3px}
+#dlg h3,#cfm h3{font:700 19px var(--cond);text-transform:uppercase;color:var(--doe2)}
+:root[data-theme=dark] #dlg h3,:root[data-theme=dark] #cfm h3{color:#cfe0ff}
+#dlg .dh{color:var(--doe2);text-transform:uppercase}
+.fbtn{background:var(--doe);border-radius:2px}
+#out button.run,#dlg button.run{background:var(--doe);border-color:var(--doe);color:#fff;font:600 13.5px var(--cond);text-transform:uppercase;letter-spacing:.3px}
+#out button:not(.run){font:600 13.5px var(--cond);text-transform:uppercase;letter-spacing:.3px;color:var(--doe2);border-color:var(--doe)}
+.chc.past{fill:var(--gold)}
+button{border-radius:2px}
+</style>
+<div id="cfm" role="dialog" aria-modal="true" aria-labelledby="cfmH"><div><h3 id="cfmH">Clear the diagram?</h3><p id="cfmTxt" style="font-size:14px;color:var(--mute)"></p><div class="row" style="justify-content:flex-end"><button id="cfmNo">Cancel</button><button id="cfmOk" style="background:var(--red);border-color:var(--red);color:#fff;font-weight:600">Clear diagram</button></div></div></div>
 <div id="dlg"><div><h3>Import / Export</h3>
 <h4 class="dh">Excel template</h4><p class="dp">Fill in the template: one sheet each for buses, lines, transformers, utility, generators, solar PV, BESS, loads, capacitors and study settings. Import it to build the single-line diagram automatically. Export writes your project in the same format, plus load flow, short-circuit, alert and Live 24 h results, so you can edit it and re-import.</p>
 <div class="row"><button id="xTpl">⬇ Blank template (.xlsx)</button><button id="xExp">⬇ Export project + results (.xlsx)</button><label class="fbtn" tabindex="0">⬆ Import filled template<input type="file" id="xImp" accept=".xlsx,.xls,.xlsm"></label></div>
@@ -248,7 +328,9 @@ const lcol=p=>p>100?'#e8251a':p>90?'#d18b00':'#2b6cb0';
 const uP=()=>S.unit==='kW'?'kW':'MW',uQ=()=>S.unit==='kW'?'kvar':'Mvar';
 const fP=mw=>S.unit==='kW'?f(mw*1000,1):f(mw,4);
 
+let rafR=0;function renderSoon(){if(!rafR)rafR=requestAnimationFrame(()=>{rafR=0;render()})}
 function render(){
+ if(rafR){cancelAnimationFrame(rafR);rafR=0}
  const ph=performance.now()/1000;
  let h=`<defs><pattern id="gp" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="var(--dot)"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#gp)"/>`;
  for(const br of S.branches){
@@ -291,16 +373,19 @@ function render(){
 /* ---------- palette ---------- */
 const TOOLS=[['select','Select',`<path d="M8 4l16 10-7 2 4 8-3 1-4-8-6 5z" fill="currentColor"/>`],['bus','Bus',`<rect x="2" y="13" width="30" height="5" fill="currentColor"/>`],['line','Line',`<path d="M4 26L30 4" stroke="currentColor" stroke-width="2.5"/>`],['xfmr','Transformer',`<circle cx="17" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="19" r="7" fill="none" stroke="currentColor" stroke-width="2"/>`],
  ...Object.keys(TYPES).map(k=>[k,TYPES[k].label,sym(k,17,15,'currentColor').replace(/var\(--canvas\)/g,'none')]),['delete','Delete',`<path d="M8 8l18 14M26 8L8 22" stroke="#e8251a" stroke-width="3"/>`]];
-$('#pal').innerHTML=TOOLS.map(([k,l,i])=>`<button data-tool="${k}" title="${l}"><svg viewBox="0 0 34 30">${i}</svg>${l}</button>`).join('');
+$('#pal').innerHTML=TOOLS.map(([k,l,i])=>`<button data-tool="${k}" title="${l}"><svg viewBox="0 0 34 30">${i}</svg>${l}</button>`).join('')+`<hr>
+<button data-act="undo" id="bUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 34 30"><path d="M10 9 4 15l6 6M4 15h16a8 8 0 0 1 0 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 -4)"/></svg>Undo</button>
+<button data-act="redo" id="bRedo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 34 30"><path d="M24 9l6 6-6 6M30 15H14a8 8 0 0 0 0 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-2 -4)"/></svg>Redo</button>
+<button data-act="clear" id="bClear" class="clr" title="Clear the whole diagram"><svg viewBox="0 0 34 30"><path d="M9 9h16M14 9V6h6v3M11 9l1.5 17h9L23 9M15 13v9M19 13v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Clear</button>`;
 const HINTS={select:'Click to select · drag buses to move · Del to remove · Esc to cancel',bus:'Click empty canvas to place a bus',line:'Click the first bus, then the second bus',xfmr:'Click the from-side (HV) bus, then the to-side bus',delete:'Click any item to delete it'};
 function setTool(t){tool=t;pending=null;document.querySelectorAll('#pal button').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));hint(HINTS[t]||`Click a bus to attach a ${TYPES[t].label.toLowerCase()}`);render()}
 const hint=s=>$('#hint').textContent=s;
-$('#pal').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.tool)});
+$('#pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.tool)setTool(b.dataset.tool);else if(b.dataset.act==='undo')undo();else if(b.dataset.act==='redo')redo();else if(b.dataset.act==='clear')askClear()});
 
 /* ---------- interaction ---------- */
 function pt(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
 const snap=v=>Math.round(v/10)*10;
-function invalidate(){if(live)stopLive(true);LF=null;SC=null;DAY=null;IMP=null;view=null;save()}
+function invalidate(){if(live)stopLive(true);const had=!!(LF||SC||DAY);LF=null;SC=null;DAY=null;IMP=null;view=null;save();if(had&&typeof renderOut==='function')renderOut()}
 function select(id){sel=id;renderProps();render();if(window.innerWidth<=820)$('#props').classList.toggle('show',!!id)}
 function del(id){
  S.buses=S.buses.filter(b=>b.id!==id);
@@ -310,7 +395,7 @@ function del(id){
 }
 svg.addEventListener('pointerdown',ev=>{
  const p=pt(ev),g=ev.target.closest('[data-id]'),k=g?.dataset.k,id=g?.dataset.id;
- if(tool==='select'){select(id||null);if(k==='bus'){const b=busById(id);drag={id,dx:p.x-b.x,dy:p.y-b.y};svg.setPointerCapture(ev.pointerId)}return}
+ if(tool==='select'){select(id||null);if(k==='bus'){const b=busById(id);drag={id,dx:p.x-b.x,dy:p.y-b.y};try{svg.setPointerCapture(ev.pointerId)}catch(e){}}return}
  if(tool==='delete'){if(id)del(id);return}
  if(tool==='bus'){if(!g){const n=S.buses.length+1;const id2=mkBus('Bus '+n,13.8,snap(p.x),snap(p.y));invalidate();select(id2)}else select(id);return}
  if(tool==='line'||tool==='xfmr'){
@@ -325,23 +410,23 @@ svg.addEventListener('pointerdown',ev=>{
  if(TYPES[tool]){if(k!=='bus'){hint('Click on a bus to attach it');return}
   const n=S.elems.filter(e=>e.type===tool).length+1;const e=mkEl(tool,id,{name:TYPES[tool].def.name+'-'+n});invalidate();setTool('select');select(e)}
 });
-svg.addEventListener('pointermove',ev=>{if(!drag)return;const p=pt(ev),b=busById(drag.id);b.x=snap(Math.max(80,Math.min(W-80,p.x-drag.dx)));b.y=snap(Math.max(80,Math.min(H-80,p.y-drag.dy)));render()});
+svg.addEventListener('pointermove',ev=>{if(!drag)return;const p=pt(ev),b=busById(drag.id);b.x=snap(Math.max(80,Math.min(W-80,p.x-drag.dx)));b.y=snap(Math.max(80,Math.min(H-80,p.y-drag.dy)));renderSoon()});
 svg.addEventListener('pointerup',()=>{if(drag){drag=null;save()}});
-document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='Escape')setTool('select');if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();del(sel)}});
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if($('#cfm').classList.contains('show')){if(e.key==='Escape')closeClear();return}const mod=e.ctrlKey||e.metaKey;if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}if(e.key==='Escape')setTool('select');if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();del(sel)}});
 $('#zIn').onclick=()=>{zoom=Math.min(2,zoom*1.2);render()};$('#zOut').onclick=()=>{zoom=Math.max(0.3,zoom/1.2);render()};
 
 /* ---------- properties ---------- */
 function renderProps(){
  const P=$('#props'),F=find(sel);
  if(!F){P.innerHTML=`<h2>Study settings</h2><div class="k">Applies to the whole project</div>
- <label>Base MVA<input data-s="baseMVA" data-t="num" type="number" step="any" value="${S.baseMVA}"></label>
- <label>Bus voltage limit ± (%)<input data-s="vLim" data-t="num" type="number" step="any" value="${S.vLim}"></label>
- <label>Total voltage drop limit (%)<input data-s="vdLim" data-t="num" type="number" step="any" value="${S.vdLim}"></label>
- <label>Max generator loading (%)<input data-s="genMax" data-t="num" type="number" step="any" value="${S.genMax}"></label>
- <label>Genset minimum loading (%)<input data-s="dgMin" data-t="num" type="number" step="any" value="${S.dgMin}"></label>
- <label>Diesel fuel use (L/kWh)<input data-s="sfc" data-t="num" type="number" step="any" value="${S.sfc}"></label>
- <label>Evening peak from (h)<input data-s="pkS" data-t="num" type="number" step="any" value="${S.pkS}"></label>
- <label>Evening peak to (h)<input data-s="pkE" data-t="num" type="number" step="any" value="${S.pkE}"></label>
+ <label>Base MVA<input data-s="baseMVA" data-t="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${S.baseMVA}"></label>
+ <label>Bus voltage limit ± (%)<input data-s="vLim" data-t="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${S.vLim}"></label>
+ <label>Total voltage drop limit (%)<input data-s="vdLim" data-t="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${S.vdLim}"></label>
+ <label>Max generator loading (%)<input data-s="genMax" data-t="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${S.genMax}"></label>
+ <label>Genset minimum loading (%)<input data-s="dgMin" data-t="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${S.dgMin}"></label>
+ <label>Diesel fuel use (L/kWh)<input data-s="sfc" data-t="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${S.sfc}"></label>
+ <label>Evening peak from (h)<input data-s="pkS" data-t="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${S.pkS}"></label>
+ <label>Evening peak to (h)<input data-s="pkE" data-t="num" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${S.pkE}"></label>
  <label>Display units<select data-s="unit"><option ${S.unit==='kW'?'selected':''}>kW</option><option ${S.unit==='MW'?'selected':''}>MW</option></select></label>
  <p>${S.buses.length} buses · ${S.branches.length} branches · ${S.elems.length} devices</p>
  <p><b>Quick start:</b> open an example, press <b>Load flow</b>, then click any item to edit it. Changing anything clears results until you run again.</p>`;return}
@@ -351,7 +436,7 @@ function renderProps(){
  for(const [key,lab,t,opts] of FIELDS[k]){
   if(t==='bool')h+=`<label>${lab}<input type="checkbox" data-f="${key}" ${o[key]?'checked':''}></label>`;
   else if(t==='sel')h+=`<label>${lab}<select data-f="${key}">${opts.map(([v,l])=>`<option value="${v}" ${o[key]===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
-  else h+=`<label>${lab}<input data-f="${key}" data-t="${t}" type="${t==='num'?'number':'text'}" step="any" value="${esc(o[key])}"></label>`;
+  else h+=`<label>${lab}<input data-f="${key}" data-t="${t}" type="text" inputmode="${t==='num'?'decimal':'text'}" autocomplete="off" spellcheck="false" value="${esc(o[key])}"></label>`;
  }
  if(k==='line')h+=`<p>Preset values are typical bare ACSR at ~1.2 m spacing. Verify against your conductor data.</p>`;
  if(k==='xfmr'){const a=busById(o.from),b=busById(o.to);h+=`<p>Voltage ratio comes from the bus kV: ${a?.kV} / ${b?.kV} kV. Positive tap raises the from-side turns.</p>`}
@@ -363,15 +448,26 @@ function renderProps(){
  $('#delBtn').onclick=()=>del(sel);
  const cs=$('#cond');if(cs)cs.onchange=()=>{const c=COND.find(x=>x[0]===cs.value);if(c&&c[2]){o.R=c[2];o.X=c[3];o.amp=c[4];invalidate();renderProps();render()}};
 }
-$('#props').addEventListener('input',onProp);$('#props').addEventListener('change',onProp);
-function onProp(e){
- const t=e.target;if(t.id==='cond')return;
- if(t.dataset.s){S[t.dataset.s]=t.dataset.t==='num'?(parseFloat(t.value)||S[t.dataset.s]):t.value;invalidate();render();return}
- const key=t.dataset.f;if(!key)return;const F=find(sel);if(!F)return;
- let v=t.type==='checkbox'?t.checked:t.dataset.t==='num'?parseFloat(t.value):t.value;
- if(t.dataset.t==='num'&&!Number.isFinite(v))return;
- F.o[key]=v;invalidate();render();
- if(key==='name')$('#props h2').textContent=v;
+$('#props').addEventListener('input',e=>{const t=e.target;if(t.tagName==='INPUT'&&t.type!=='checkbox')applyProp(t)});
+$('#props').addEventListener('change',e=>{const t=e.target;if(t.tagName==='SELECT'||t.type==='checkbox'){applyProp(t);flush()}else if(t.tagName==='INPUT')commitField(t)});
+$('#props').addEventListener('keydown',e=>{const t=e.target;if(t.tagName!=='INPUT'||t.type==='checkbox')return;
+ if(e.key==='Enter'){e.preventDefault();commitField(t);const f=[...$('#props').querySelectorAll('input:not([type=checkbox]),select')],n=f[f.indexOf(t)+(e.shiftKey?-1:1)];if(n){n.focus();n.select&&n.select()}else t.blur()}
+ else if(t.dataset.t==='num'&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const x=numOf(t);if(!Number.isFinite(x))return;const st=e.shiftKey?10:Math.abs(x)>=10?1:Math.abs(x)>=1?0.1:0.01;t.value=+(x+(e.key==='ArrowUp'?st:-st)).toFixed(6);applyProp(t)}
+ else if(e.key==='Escape'){t.blur()}});
+const numOf=t=>{const x=t.value.trim().replace(',','.');if(x===''||!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(x))return NaN;return Number(x)};
+function applyProp(t){
+ if(t.id==='cond')return;
+ const isNum=t.dataset.t==='num';let v=t.type==='checkbox'?t.checked:isNum?numOf(t):t.value;
+ if(isNum&&!Number.isFinite(v)){t.classList.add('bad');return}
+ t.classList.remove('bad');
+ if(t.dataset.s){if(S[t.dataset.s]===v)return;S[t.dataset.s]=v;invalidate();renderSoon();return}
+ const key=t.dataset.f;if(!key)return;const F=find(sel);if(!F||F.o[key]===v)return;
+ F.o[key]=v;invalidate();renderSoon();
+ if(key==='name'){const h=$('#props h2');if(h)h.textContent=v}
+}
+function commitField(t){
+ if(t.classList.contains('bad')){const o=t.dataset.s?S:find(sel)?.o;if(o){const k=t.dataset.s||t.dataset.f;t.value=o[k]??''}t.classList.remove('bad');hint('Invalid number: previous value kept')}
+ flush();
 }
 
 /* ---------- network model ---------- */
@@ -577,7 +673,7 @@ function renderOut(){
  }else if(tab==='alerts'){
   O.innerHTML=al.length?al.map(([s,t])=>`<div class="al ${s}">${s==='c'?'<b>Critical</b>':s==='m'?'<b>Marginal</b>':'Info'} · ${esc(t)}</div>`).join(''):`<p style="color:var(--mute)">${LF||SC?'No alerts. All buses are within ±5% and all equipment is within rating.':'Run a study to see alerts.'}</p>`;
  }else{
-  O.innerHTML=`<div class="help"><h3 style="font-size:15px">How to use</h3><ol><li>Choose a tool on the left. Place <b>Buses</b>, then connect them with <b>Lines</b> or <b>Transformers</b> (click the first bus, then the second).</li><li>Attach a <b>Utility</b>, <b>Generator</b>, <b>Solar PV</b>, <b>Battery</b>, <b>Load</b> or <b>Capacitor</b> by clicking a bus.</li><li>Click any item to edit it in the right panel. Untick <i>In service</i> to open a breaker and study contingencies.</li><li>Every energized island needs a Swing source: either a Utility, or a Generator in Swing mode for off-grid systems.</li><li>Use Import / Export to copy your project as JSON. The project is also kept in this browser.</li></ol>
+  O.innerHTML=`<div class="help"><h3 style="font-size:15px">How to use</h3><ol><li>Choose a tool on the left. Place <b>Buses</b>, then connect them with <b>Lines</b> or <b>Transformers</b> (click the first bus, then the second).</li><li>Attach a <b>Utility</b>, <b>Generator</b>, <b>Solar PV</b>, <b>Battery</b>, <b>Load</b> or <b>Capacitor</b> by clicking a bus.</li><li>Click any item to edit it in the right panel. Untick <i>In service</i> to open a breaker and study contingencies.</li><li>Every energized island needs a Swing source: either a Utility, or a Generator in Swing mode for off-grid systems.</li><li><b>Clear</b> (bottom of the tool bar) removes the whole diagram after you confirm. <b>Undo</b> / <b>Redo</b> (Ctrl+Z / Ctrl+Y) reverse a clear or any edit, import or example change.</li><li>Use Import / Export to copy your project as JSON. The project is also kept in this browser.</li></ol>
   <h3 style="font-size:15px">Method and assumptions</h3><ul><li><b>Load flow:</b> full AC Newton-Raphson in polar form, per unit on the project base MVA, with tolerance 1e-9 pu. PV generators switch to PQ when they hit their Q limits.</li><li>Lines use the π model (R, X, B per km). Transformers use the series impedance from %Z and X/R on their own rating, with an off-nominal tap on the from side. Loads are constant-power. Capacitors are constant-impedance.</li><li>Solar PV and BESS are fixed P/Q injections (grid-following inverters).</li><li><b>Short circuit:</b> three-phase bolted fault at every bus using the Zbus method, simplified from IEC 60909. It uses c = 1.10 for systems above 1 kV and 1.05 at or below 1 kV, and ignores loads and line charging. Generators use Xd″. The utility source uses its short-circuit MVA and X/R. Inverters are modelled as about 1.2 pu current. Peak current is ip = κ√2·Ik″, with κ = 1.02 + 0.98·e<sup>−3R/X</sup>.</li><li>Study criteria (bus ±%, total voltage drop %, maximum generator loading %) default to bus ±5% and VD 5%. You can change them in Study settings. Voltage drop is measured from the swing source to each bus. Balanced three-phase only. There is no unbalanced, harmonic, transient-stability, arc-flash or time-series analysis.</li></ul>
   <p style="color:var(--mute)">This is an engineering aid for screening and teaching. It is not a certified replacement for commercial software. Verify designs for construction, protection settings and CSP technical evaluations with validated tools and data.</p></div>`;
  }
@@ -719,7 +815,7 @@ function reportHTML(){
  const lf=LF,P=v=>`${fP(v)} ${uP()}`,bl=S.buses.filter(b=>!lf.bus[b.id].dead),al=lf.alerts,crit=al.filter(a=>a[0]==='c'),marg=al.filter(a=>a[0]==='m');
  const byV=[...bl].sort((a,b)=>lf.bus[a.id].V-lf.bus[b.id].V),lo=byV[0],hi=byV[byV.length-1],vdMax=[...bl].sort((a,b)=>(lf.bus[b.id].vd||0)-(lf.bus[a.id].vd||0))[0];
  const brs=S.branches.filter(b=>lf.br[b.id]&&Number.isFinite(lf.br[b.id].load)).sort((a,b)=>lf.br[b.id].load-lf.br[a.id].load),top=brs[0];
- const kp=(v,l,c)=>`<div><b${c?` style="color:${c}"`:''}>${v}</b>${l}</div>`;
+ const kp=(v,l,c)=>`<div${c?` style="box-shadow:inset 0 -5px 0 ${c}"`:''}><b>${v}</b>${l}</div>`;
  let h='';
  if(IMP)h+=`<div class="al ${IMP.rep.some(a=>a[0]==='c')?'c':'i'}">Imported <b>${esc(IMP.name)}</b>: ${IMP.nb} buses, ${IMP.nr} branches, ${IMP.ne} devices${IMP.rep.length?` · ${IMP.rep.length} import note(s), listed under Alerts`:''}</div>`;
  h+=`<div class="rpbar"><button class="run" id="rpExp">⬇ Export results to Excel</button>${DAY?`<button id="rpPlay">◷ Play the day hour by hour</button>`:''}<span id="rpMsg" class="sub"></span></div>`;
@@ -737,7 +833,20 @@ $('#btnAll').onclick=runAll;
 $('#btnLF').onclick=runLF;$('#btnSC').onclick=runSC;
 
 /* ---------- io ---------- */
-function save(){try{localStorage.setItem('gridsim.v1',JSON.stringify(S))}catch(e){}}
+let hist=[],fut=[],restoring=false,snapT=null,saveT=null;
+function updUndo(){const u=$('#bUndo'),r=$('#bRedo'),c=$('#bClear');if(u)u.disabled=hist.length<2;if(r)r.disabled=!fut.length;if(c)c.disabled=!S.buses.length}
+function snapHist(){snapT=null;const j=JSON.stringify(S);if(hist[hist.length-1]!==j){hist.push(j);if(hist.length>80)hist.shift();fut=[]}updUndo()}
+function saveNow(){saveT=null;try{localStorage.setItem('gridsim.v1',JSON.stringify(S))}catch(e){}if(!restoring)snapHist()}
+function save(){if(restoring)return;clearTimeout(saveT);saveT=setTimeout(saveNow,500);updUndo()}
+function restore(j){restoring=true;if(live)stopLive(true);S=JSON.parse(j);sel=null;pending=null;LF=null;SC=null;DAY=null;IMP=null;view=null;try{localStorage.setItem('gridsim.v1',j)}catch(e){}renderProps();render();renderOut();restoring=false;updUndo()}
+function flush(){if(saveT){clearTimeout(saveT);saveNow()}}
+function undo(){flush();if(hist.length<2){hint('Nothing to undo');return}fut.push(hist.pop());restore(hist[hist.length-1]);hint('Undone · Ctrl+Y to redo')}
+function redo(){flush();if(!fut.length){hint('Nothing to redo');return}const j=fut.pop();hist.push(j);restore(j);hint('Redone')}
+function askClear(){if(!S.buses.length){hint('The diagram is already empty');return}
+ $('#cfmTxt').textContent=`This removes all ${S.buses.length} bus${S.buses.length>1?'es':''}, ${S.branches.length} line${S.branches.length===1?'':'s'}/transformer${S.branches.length===1?'':'s'} and ${S.elems.length} device${S.elems.length===1?'':'s'}, and clears the results. Study settings are kept. You can undo this.`;
+ $('#cfm').classList.add('show');$('#cfmOk').focus()}
+function closeClear(){$('#cfm').classList.remove('show')}
+function doClear(){closeClear();S.buses=[];S.branches=[];S.elems=[];S.nid=1;sel=null;pending=null;invalidate();setTool('select');renderProps();render();tab='report';renderOut();flush();hint('Diagram cleared · press Undo (Ctrl+Z) to bring it back')}
 function load(obj){if(!obj||!Array.isArray(obj.buses))throw Error('Not a MGS Sim project');S={...DEF,branches:[],elems:[],...obj};S.nid=Math.max(S.nid,1+Math.max(0,...[...S.buses,...S.branches,...S.elems].map(o=>parseInt(String(o.id).slice(1))||0)));sel=null;pending=null;invalidate();renderProps();render();renderOut()}
 $('#example').onchange=e=>{const v=e.target.value;if(!v)return;if(v==='phased')exPhased();else if(v==='island')exIsland();else if(v==='feeder')exFeeder();else S={...DEF,buses:[],branches:[],elems:[]};e.target.value='';sel=null;invalidate();renderProps();render();if(v==='phased')runAll();else if(v!=='new')runLF();else renderOut()};
 const dlg=$('#dlg'),msg=t=>$('#ioMsg').textContent=t;window.__msg=msg;
@@ -755,7 +864,9 @@ $('#ioFile').onchange=e=>{const fl=e.target.files[0];if(!fl)return;fl.text().the
 /* ---------- start ---------- */
 let saved=null;try{saved=JSON.parse(localStorage.getItem('gridsim.v1'))}catch(e){}
 if(saved&&saved.buses?.length){try{load(saved)}catch(e){exIsland()}}else exIsland();
-setTool('select');renderProps();
+$('#cfmNo').onclick=closeClear;$('#cfmOk').onclick=doClear;$('#cfm').addEventListener('click',e=>{if(e.target.id==='cfm')closeClear()});
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+setTool('select');renderProps();snapHist();
 if(S.buses.length)runLF();else renderOut();
 /* ---------- Excel template import / export ---------- */
 let DL=null;(async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){DL=null}})();

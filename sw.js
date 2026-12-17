@@ -1,6 +1,6 @@
 // MGS Sim service worker: caches the app so it works offline after the first visit.
-const CACHE='mgs-sim-v1';
-const ASSETS=['./','./index.html','./manifest.webmanifest','./vendor/xlsx.full.min.js','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png'];
+const CACHE='mgs-sim-v3';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./vendor/xlsx.full.min.js','./icons/mgsp-64.png','./icons/mgsp-192.png','./icons/mgsp-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
